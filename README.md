@@ -37,6 +37,17 @@ Sebelum menjalankan tes browser untuk pertama kali:
 npx playwright install chromium
 ```
 
+## Deploy ke Vercel dan statistik pengunjung
+
+Vercel Web Analytics sudah dipasang melalui `@vercel/analytics/react` di `src/main.tsx` untuk mencatat pengunjung dan tampilan halaman setelah deploy.
+
+1. Push proyek ke repository Git, lalu impor repository tersebut sebagai proyek di Vercel.
+2. Gunakan preset **Vite**, build command **`npm run build`**, dan output directory **`dist`**, lalu deploy.
+3. Di dashboard proyek Vercel, buka **Analytics** dan klik **Enable**. Jika diaktifkan setelah deploy pertama, deploy ulang agar konfigurasi Analytics ikut diterapkan.
+4. Kunjungi alamat hasil deploy. Setelah ada kunjungan yang tercatat, lihat statistik melalui menu **Analytics** pada proyek tersebut.
+
+Integrasi ini tidak memerlukan API key atau environment variable tambahan. Setelah repository terhubung, push berikutnya ke branch produksi akan memicu deployment otomatis. Panduan: [Vercel Web Analytics](https://vercel.com/docs/analytics/quickstart).
+
 ## Cara bermain
 
 1. Pilih gaya **Tembak** atau **Tinju**.
