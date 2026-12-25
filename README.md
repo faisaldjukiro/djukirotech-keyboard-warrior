@@ -48,6 +48,23 @@ Vercel Web Analytics sudah dipasang melalui `@vercel/analytics/react` di `src/ma
 
 Integrasi ini tidak memerlukan API key atau environment variable tambahan. Setelah repository terhubung, push berikutnya ke branch produksi akan memicu deployment otomatis. Panduan: [Vercel Web Analytics](https://vercel.com/docs/analytics/quickstart).
 
+## SEO dan Google Search Console
+
+Halaman sudah dilengkapi judul dan deskripsi game, metadata berbagi tautan, bahasa Indonesia, data terstruktur `VideoGame`, serta deskripsi HTML awal agar isi game tetap dapat dibaca sebelum JavaScript berjalan. Saat build, proyek juga menghasilkan `robots.txt` yang mengizinkan crawling.
+
+Di Vercel, canonical URL, `og:url`, dan **`sitemap.xml`** otomatis mengikuti `VERCEL_PROJECT_PRODUCTION_URL`. Pastikan **Enable access to System Environment Variables** aktif pada pengaturan Environment Variables Vercel. Domain preview tidak dijadikan canonical. Untuk memilih domain utama sendiri, tambahkan **`SITE_URL`** di Environment Variables, berisi alamat lengkap seperti `https://game.domain-anda.com`, lalu deploy ulang.
+
+Untuk build lokal, salin `.env.example` ke `.env.local` dan isi `SITE_URL` jika ingin menghasilkan sitemap. Tanpa domain yang diketahui, build tetap berjalan; canonical dan sitemap tidak dibuat agar tidak menggunakan alamat contoh.
+
+Setelah website online:
+
+1. Buka [Google Search Console](https://search.google.com/search-console), lalu tambahkan properti **URL prefix** sesuai alamat utama website.
+2. Pilih verifikasi **HTML tag**. Salin hanya nilai `content` dari tag yang diberikan Google ke Environment Variable **`GOOGLE_SITE_VERIFICATION`** di Vercel, lalu deploy ulang dan klik **Verify** di Search Console.
+3. Buka **Sitemaps** dan kirim alamat `sitemap.xml` pada domain utama.
+4. Gunakan **URL Inspection** untuk memeriksa halaman utama dan memilih **Request Indexing**.
+
+SEO membantu Google memahami dan menemukan halaman. Google menentukan proses serta waktu pengindeksan; hasil pencarian tidak langsung muncul setelah deploy. Panduan: [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start/), dan [variabel sistem Vercel](https://vercel.com/docs/environment-variables/system-environment-variables).
+
 ## Cara bermain
 
 1. Pilih gaya **Tembak** atau **Tinju**.

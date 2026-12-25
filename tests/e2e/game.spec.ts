@@ -246,10 +246,23 @@ test('semua MP3 yang disediakan bisa dimuat dan berisi audio non-senyap', async 
 
 test('brand djukirotech tampil pada header, footer, judul tab, dan favicon', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('djukirotech — Keyboard Warrior');
+  await expect(page).toHaveTitle('Keyboard Warrior — Game Mengetik Stickman | djukirotech');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /game mengetik stickman gratis/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
+  await expect(page.locator('.game-description')).toContainText('game mengetik stickman gratis');
   await expect(page.getByRole('link', { name: 'djukirotech, halaman utama' })).toBeVisible();
   await expect(page.locator('.footer-brand')).toContainText('djukirotech');
   const icon = await page.request.get('/favicon.svg'); expect(icon.ok()).toBe(true);
+});
+
+test.describe('HTML awal untuk pengunjung tanpa JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('penjelasan game tetap terbaca tanpa JavaScript', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Keyboard Warrior — Game Mengetik Stickman dari djukirotech' })).toBeVisible();
+    await expect(page.locator('#root')).toContainText('Game adu ketik Bahasa Indonesia gratis');
+    expect(await page.locator('noscript').textContent()).toContain('Aktifkan JavaScript');
+  });
 });
 
 test('musuh menembak dari tempatnya dan pemain merunduk untuk menghindari peluru', async ({ page }) => {

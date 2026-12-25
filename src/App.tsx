@@ -42,7 +42,7 @@ function App() {
     </header>
 
     <section className="page-intro">
-      <div><div className="eyebrow intro-eyebrow"><span className="tiny-line" /> DJUKIROTECH ORIGINAL / ARENA ADU KETIK</div><h1>Ketik cepat.<br className="mobile-break" /> <span>Bikin mereka diam.</span><span className="title-spark">✳</span></h1></div>
+      <div><div className="eyebrow intro-eyebrow"><span className="tiny-line" /> DJUKIROTECH ORIGINAL / ARENA ADU KETIK</div><h1>Ketik cepat.<br className="mobile-break" /> <span>Bikin mereka diam.</span><span className="title-spark">✳</span></h1><p className="game-description"><strong>Keyboard Warrior</strong>, game mengetik stickman gratis dari djukirotech. Pilih Tembak atau Tinju, lalu adu ketik melawan kata lucu bertema Netizen ID atau IT.</p></div>
       <div className="record"><Icon name="trophy" size={24} /><div><span>REKOR PRIBADI</span><strong>{new Intl.NumberFormat('id-ID').format(state.record).padStart(5, '0')}</strong></div><span className="record-note">Pecahkan<br />rekormu sendiri.</span></div>
     </section>
 
