@@ -59,9 +59,11 @@ Untuk build lokal, salin `.env.example` ke `.env.local` dan isi `SITE_URL` jika 
 Setelah website online:
 
 1. Buka [Google Search Console](https://search.google.com/search-console), lalu tambahkan properti **URL prefix** sesuai alamat utama website.
-2. Pilih verifikasi **HTML tag**. Salin hanya nilai `content` dari tag yang diberikan Google ke Environment Variable **`GOOGLE_SITE_VERIFICATION`** di Vercel, lalu deploy ulang dan klik **Verify** di Search Console.
+2. Untuk metode **HTML file**, simpan file yang diunduh dari Google ke folder **`public/`**, dengan nama dan isi persis dari Google. File `public/googleff4dd924d21c0105.html` sudah disertakan untuk verifikasi game ini. Commit dan push file tersebut, tunggu deployment Vercel **Ready**, lalu buka `/googleff4dd924d21c0105.html` pada domain game. Setelah isi file tampil, klik **Verify** di Search Console. Pertahankan file ini agar Google dapat memverifikasi ulang kepemilikan.
 3. Buka **Sitemaps** dan kirim alamat `sitemap.xml` pada domain utama.
 4. Gunakan **URL Inspection** untuk memeriksa halaman utama dan memilih **Request Indexing**.
+
+Alternatifnya, gunakan metode **HTML tag**: salin hanya nilai `content` dari tag Google ke Environment Variable **`GOOGLE_SITE_VERIFICATION`** di Vercel, lalu deploy ulang sebelum menekan **Verify**. Metode HTML file cukup memakai file di `public/`.
 
 SEO membantu Google memahami dan menemukan halaman. Google menentukan proses serta waktu pengindeksan; hasil pencarian tidak langsung muncul setelah deploy. Panduan: [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start/), dan [variabel sistem Vercel](https://vercel.com/docs/environment-variables/system-environment-variables).
 
