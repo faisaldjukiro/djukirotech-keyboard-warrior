@@ -5,7 +5,7 @@ Game pertarungan stickman berbahasa Indonesia: ketik kata lawan untuk menyerang,
 ## Fitur
 
 - **Tembak dan Tinju**, masing-masing dengan animasi dan efek suara yang sesuai. Mode Tembak ditandai ikon pistol.
-- **By One dan Keroyokan**, bisa digabungkan dengan kedua gaya bertarung serta tema **Netizen ID** atau **Anak IT**.
+- **By One dan Keroyokan**, bisa digabungkan dengan kedua gaya bertarung serta tema **Netizen ID** atau **IT**.
 - Musuh memberi tanda sebelum menyerang; tersedia lompatan, merunduk, dan langkah mundur tanpa cooldown.
 - **Ulti di semua mode**, termasuk melawan satu musuh atau boss. Energi penuh membuka kata khusus dengan batas mengetik **8 detik**.
 - Level bertahap, boss mulai level 2, kombo, WPM, akurasi, dan rekor pribadi.
@@ -41,9 +41,22 @@ npx playwright install chromium
 
 1. Pilih gaya **Tembak** atau **Tinju**.
 2. Pilih **By One** untuk satu lawan setiap giliran, atau **Keroyokan** untuk beberapa lawan sekaligus.
-3. Pilih tema **Netizen ID** atau **Anak IT**, lalu klik **MULAI PERANG**.
+3. Pilih tema **Netizen ID** atau **IT**, lalu klik **MULAI PERANG**.
 4. Ketik huruf awal kata lawan untuk mengunci target, kemudian selesaikan katanya. Huruf besar/kecil sama dan spasi tetap perlu diketik.
 5. Hindari serangan balik dan kalahkan seluruh lawan sesuai progres level. Klik **Lanjut Level** untuk menghadapi lawan berikutnya yang lebih jago.
+
+### Tema dan bank kata
+
+Tersedia **1.530 kata dan kalimat**. Setiap kategori diacak tanpa mengulang sampai seluruh antreannya habis. Kata lawan biasa mengikuti panjang kata pada level; bot membawa frasa dan boss membawa kalimat panjang.
+
+| Tema | Lawan biasa | Bot | Boss | Total |
+| --- | ---: | ---: | ---: | ---: |
+| **Netizen ID** | 424 | 172 | 96 | 692 |
+| **IT** | 536 | 219 | 83 | 838 |
+
+**Netizen ID** berisi slang dan candaan sehari-hari, misalnya `SALDO TIPIS`, `DOMPET MODE PESAWAT`, `GAJI NUMPANG LEWAT`, dan `JEMPOLMU LEMBUR OTAKMU MASIH CUTI`.
+
+**IT** khusus teknologi: coding, bug, server, jaringan, database, hardware, dan keamanan. Contohnya `API`, `GIT`, `CSS GALAU`, `SERVER MINTA LIBUR`, `TYPESCRIPT MINTA KEPASTIAN`, dan `FIX SATU BUG MALAH BUKA CABANG TIGA`. Ketiga jenis lawan memakai kamus IT tersendiri; frasa tetap utuh dan tidak dipecah menjadi kata umum. Label boss, tulisan saat lawan kalah, dan kata ulti ikut menyesuaikan tema.
 
 ### Kontrol
 
@@ -84,7 +97,7 @@ Ulti tersedia pada **By One dan Keroyokan**, untuk **Tembak maupun Tinju**, term
 
 1. Energi awal **100%**. Setiap huruf benar pada kata lawan mengisi **5%** energi, maksimal 100%.
 2. Saat energi penuh, tulisan oranye **ULTI SIAP!** melayang di atas pemain dan tombol ulti aktif. Ulti bisa disiapkan kapan saja selama pertarungan berjalan, termasuk saat menunggu lawan berikutnya.
-3. Tekan **Enter** atau klik **Siapkan ulti**, lalu ketik kata yang muncul: **BADAI**, **GEMPUR**, **GELORA**, atau **HANTAM**. Kata berganti setiap ulti berhasil digunakan.
+3. Tekan **Enter** atau klik **Siapkan ulti**, lalu ketik kata yang muncul. Tema **Netizen ID** memakai **BADAI**, **GEMPUR**, **GELORA**, atau **HANTAM**; tema **IT** memakai **REBOOT**, **HOTFIX**, **DEPLOY**, atau **ROLLBACK**. Kata berganti setiap ulti berhasil digunakan.
 4. Selesaikan kata dalam **8 detik**. Meter waktu memerah pada dua detik terakhir. Typo mengulang progres kata; typo, Backspace, dan menekan Enter lagi tidak mengulang hitung mundur. Esc menjeda waktunya.
 5. Kata selesai memicu ulti, menghabisi lawan di arena, membersihkan peluru dan serangan tertunda, memutar `ulti.mp3` sekali, serta menghabiskan energi. Kalahkan dan ketik lawan berikutnya untuk mengisi energi lagi.
 

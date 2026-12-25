@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { WORD_BANK } from '../../src/data/words';
 
 async function lockTarget(page: Page) {
   // Cari huruf awal dengan input pemain biasa, lalu baca indikator target di HUD.
@@ -27,8 +28,8 @@ test('pilihan mode, bantuan, audio, ketikan, jeda, game over, dan rekor lokal', 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Anak IT' }).click();
-  await expect(page.getByRole('button', { name: 'Anak IT' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'IT', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'IT', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Bisukan suara' }).click();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Aktifkan suara' })).toBeVisible();
@@ -85,17 +86,34 @@ test('layar kecil tetap menampilkan tombol mulai dan tidak melebar', async ({ pa
   await page.screenshot({ path: 'test-results/04-seluler.png', fullPage: true });
 });
 
-test('mode Anak IT dapat dimainkan dan perpindahan fokus menjeda permainan', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Anak IT' }).click();
-  await page.getByRole('button', { name: 'MULAI PERANG' }).click();
-  await expect(page.locator('.arena-topline')).toContainText('ANAK IT');
-  const word = await lockTarget(page);
-  await page.keyboard.type(word.slice(1));
-  await expect(page.locator('.arena-bottomline')).toContainText('01');
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(page.getByRole('heading', { name: 'LAGI REHAT.' })).toBeVisible();
-});
+for (const style of ['Tembak', 'Tinju']) {
+  test(`tema IT ${style} memakai kata teknologi dan ulti REBOOT, serta menjeda saat kehilangan fokus`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.getByRole('button', { name: 'IT', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'IT', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: style, exact: true }).click();
+    await expect(page.locator('.start-card h2')).toContainText('Bug');
+    await page.getByRole('button', { name: 'MULAI PERANG' }).click();
+    await expect(page.locator('.arena-topline')).toContainText('/ IT /');
+    const word = await lockTarget(page);
+    expect(WORD_BANK.developerWords).toContain(word);
+    expect(word.length).toBeGreaterThanOrEqual(3);
+    expect(word.length).toBeLessThanOrEqual(5);
+    await page.keyboard.type(word.slice(1));
+    await page.clock.runFor(1000);
+    await expect(page.locator('.arena-bottomline')).toContainText('01 MUSUH KALAH');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ultimate-word')).toHaveText('REBOOT');
+    await page.keyboard.type('REBOOT');
+    await expect(page.locator('.ultimate-word')).toHaveCount(0);
+    await expect(page.getByRole('progressbar', { name: 'Energi ulti' })).toHaveAttribute('aria-valuenow', '0');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expect(page.getByRole('heading', { name: 'LAGI REHAT.' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toContainText('Bug-nya bisa nunggu.');
+  });
+}
 
 test('By One menjadi pilihan awal dan menampilkan peluru yang terbang sebelum musuh terpental', async ({ page }) => {
   await page.clock.install();

@@ -1,11 +1,12 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, FLOOR_Y, PLAYER_X } from './engine';
 import type { Enemy, GameEngine } from './engine';
+import type { WordMode } from '../data/words';
 import { drawBoxer, drawStickman } from './stickman';
 import { drawEffects } from './particles';
 import { drawProjectiles } from './projectiles';
 import { BOXING_WINDUP, DODGE_WARNING, SHOOTING_WINDUP } from './motion';
 
-function label(ctx: CanvasRenderingContext2D, enemy: Enemy, active: boolean, time: number, boxing = false, queued = false, maxWidth = ARENA_WIDTH - 40, casting = false) {
+function label(ctx: CanvasRenderingContext2D, enemy: Enemy, active: boolean, time: number, boxing = false, queued = false, maxWidth = ARENA_WIDTH - 40, casting = false, mode: WordMode = 'netizen') {
   const boss = enemy.kind === 'boss';
   let fontSize = boss ? 16 : 20;
   ctx.font = `700 ${fontSize}px "Courier New", monospace`;
@@ -39,13 +40,16 @@ function label(ctx: CanvasRenderingContext2D, enemy: Enemy, active: boolean, tim
   const warningDuration = boxing ? BOXING_WINDUP : SHOOTING_WINDUP;
   const warning = !casting && !queued && !enemy.finishing && (enemy.counterPending !== undefined || (enemy.attackTimer ?? 10) <= warningDuration);
   const danger = boxing && enemy.counterPending !== undefined && enemy.counterPending <= DODGE_WARNING;
+  const enemyLabel = mode === 'developer'
+    ? boss ? 'BUG PRODUKSI' : enemy.kind === 'spamBot' ? 'BOT CI' : 'BUG LIAR'
+    : boss ? 'ADMIN JULID' : enemy.kind === 'spamBot' ? 'BOT SPAM' : 'NETIZEN';
   if (warning) {
     ctx.fillStyle = '#d9b7a9'; ctx.fillRect(left + width / 2 - 42, top - 29, 84, 4);
     ctx.fillStyle = '#b74430';
     const progress = enemy.counterPending !== undefined ? 1 : 1 - Math.max(0, enemy.attackTimer ?? warningDuration) / warningDuration;
     ctx.fillRect(left + width / 2 - 42, top - 29, 84 * progress, 4);
   }
-  ctx.fillText(casting ? 'SERANGAN DITAHAN' : enemy.finishing ? boxing ? 'PUKULAN KO!' : 'PELURU TERAKHIR MELUNCUR!' : queued ? 'MENUNGGU GILIRAN' : danger ? '↓ HINDARI SEKARANG!' : warning ? boxing ? 'ANCANG-ANCANG · SIAP MENGELAK!' : 'MEMBIDIK · SIAP MENGHINDAR!' : active ? '↓ TARGET TERKUNCI' : boss ? 'ADMIN JULID' : enemy.kind === 'spamBot' ? 'BOT SPAM' : 'NETIZEN', left + width / 2, top - 10);
+  ctx.fillText(casting ? 'SERANGAN DITAHAN' : enemy.finishing ? boxing ? 'PUKULAN KO!' : 'PELURU TERAKHIR MELUNCUR!' : queued ? 'MENUNGGU GILIRAN' : danger ? '↓ HINDARI SEKARANG!' : warning ? boxing ? 'ANCANG-ANCANG · SIAP MENGELAK!' : 'MEMBIDIK · SIAP MENGHINDAR!' : active ? '↓ TARGET TERKUNCI' : enemyLabel, left + width / 2, top - 10);
   ctx.strokeStyle = '#b7b7a9'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(enemy.x, top + 49); ctx.lineTo(enemy.x, top + 60); ctx.stroke();
 }
@@ -117,7 +121,7 @@ export function renderArena(ctx: CanvasRenderingContext2D, engine: GameEngine, t
         ctx.beginPath(); ctx.moveTo(-21, 0); ctx.lineTo(-6, -5); ctx.lineTo(-9, -15); ctx.lineTo(0, -7); ctx.lineTo(6, -12); ctx.lineTo(5, 9); ctx.lineTo(-10, 14); ctx.lineTo(-7, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       }
     }
-    label(ctx, enemy, enemy.id === engine.targetId, engine.elapsed, boxing, boxing && !ready && enemy.id !== engine.boxingOpponent?.id, !boxing && engine.battleMode === 'horde' && enemy.kind !== 'boss' ? engine.rules.maxEnemies <= 3 ? 200 : 180 : undefined, engine.ultimateCasting);
+    label(ctx, enemy, enemy.id === engine.targetId, engine.elapsed, boxing, boxing && !ready && enemy.id !== engine.boxingOpponent?.id, !boxing && engine.battleMode === 'horde' && enemy.kind !== 'boss' ? engine.rules.maxEnemies <= 3 ? 200 : 180 : undefined, engine.ultimateCasting, engine.mode);
   }
   if (!ready) for (const enemy of engine.defeatedEnemies) {
     ctx.save(); ctx.globalAlpha = Math.min(1, enemy.life * 2);

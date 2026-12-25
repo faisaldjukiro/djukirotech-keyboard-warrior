@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOX_CONTACT_X, BOX_PLAYER_X, GameEngine, PLAYER_X } from '../src/game/engine';
 import type { Enemy } from '../src/game/engine';
-import { ShuffleQueue } from '../src/data/words';
+import { DEVELOPER_HIT_EFFECTS, DEVELOPER_ULTIMATE_WORDS, ShuffleQueue, WORD_BANK } from '../src/data/words';
 import { getRecord, saveRecord } from '../src/utils/storage';
 import { advanceProjectile } from '../src/game/projectiles';
 import { createWordQueues } from '../src/data/words';
@@ -505,6 +505,31 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
 });
 
 describe('bank kata dan penyimpanan', () => {
+  for (const style of ['shooting', 'boxing'] as const) {
+    for (const battle of ['duel', 'horde'] as const) {
+      it(`IT ${style}/${battle}: lawan biasa, bot, boss, efek kalah, dan ulti mengikuti tema`, () => {
+        engine.menu(); engine.setMode('developer'); engine.setCombatStyle(style); engine.setBattleMode(battle); engine.start();
+        const banks = { netizen: WORD_BANK.developerWords, spamBot: WORD_BANK.developer, boss: WORD_BANK.developerBoss };
+        for (const kind of ['netizen', 'spamBot', 'boss'] as const) {
+          engine.enemies = []; engine.levelKills = 0; engine.spawn(kind);
+          expect(engine.enemies).toHaveLength(1);
+          expect(banks[kind]).toContain(engine.enemies[0].word);
+          if (kind === 'boss') expect(engine.texts.some(text => text.text === 'BUG PRODUKSI MASUK ARENA!')).toBe(true);
+          engine.ultimateCharge = 100;
+          const spell = engine.ultimateWord;
+          expect(DEVELOPER_ULTIMATE_WORDS).toContain(spell);
+          engine.handleKey('Enter'); type(spell);
+          expect(engine.ultimateCasting).toBe(false); expect(engine.ultimateCharge).toBe(0);
+          expect(engine.enemies).toHaveLength(0);
+          expect(DEVELOPER_HIT_EFFECTS).toContain(engine.texts.at(-2)?.text);
+        }
+        expect(engine.ultimateWord).toBe('ROLLBACK');
+        engine.ultimateCharge = 100; engine.beginUltimate(); type('ROLLBACK');
+        expect(engine.ultimateWord).toBe('REBOOT');
+      });
+    }
+  }
+
   it('menghabiskan seluruh antrean sebelum mengulang serta menghindari pengulangan di batas antrean', () => {
     const queue = new ShuffleQueue(['HOAX', 'BUG', 'HALU']);
     let last = '';

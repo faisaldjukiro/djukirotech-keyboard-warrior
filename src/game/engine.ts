@@ -1,4 +1,4 @@
-import { createWordQueues, HIT_EFFECTS } from '../data/words';
+import { createWordQueues, DEVELOPER_HIT_EFFECTS, DEVELOPER_ULTIMATE_WORDS, HIT_EFFECTS } from '../data/words';
 import type { EnemyKind, WordMode } from '../data/words';
 import { getRecord, saveRecord } from '../utils/storage';
 import { gameAudio } from './audio';
@@ -105,7 +105,10 @@ export class GameEngine {
   get dodging() { return this.dodgeTimer > 0; }
   get playerMotion() { return dodgeMotion(this.dodgeTimer, this.dodgeStyle); }
   get muzzle() { const motion = this.playerMotion; return { x: MUZZLE_X + motion.offsetX, y: MUZZLE_Y + motion.drop - motion.lift }; }
-  get ultimateWord() { return ULTIMATE_WORDS[this.ultimateUses % ULTIMATE_WORDS.length]; }
+  get ultimateWord() {
+    const words = this.mode === 'developer' ? DEVELOPER_ULTIMATE_WORDS : ULTIMATE_WORDS;
+    return words[this.ultimateUses % words.length];
+  }
   get ultimateReady() { return this.ultimateCharge >= 100; }
   get boxingOpponent() { return [...this.enemies].sort((a, b) => a.x - b.x)[0]; }
   boxingContact(enemy: Enemy) { return BOX_CONTACT_X + (enemy.kind === 'boss' ? 20 : 0); }
@@ -275,7 +278,7 @@ export class GameEngine {
     };
     spawned.attackTimer = boxing ? this.attackDelay(spawned) : this.shootingDelay(spawned);
     this.enemies.push(spawned);
-    if (type === 'boss') this.texts.push({ x: 900, y: 83, text: 'ADMIN JULID MASUK ARENA!', color: '#ed5037', life: 2.8 });
+    if (type === 'boss') this.texts.push({ x: 900, y: 83, text: this.mode === 'developer' ? 'BUG PRODUKSI MASUK ARENA!' : 'ADMIN JULID MASUK ARENA!', color: '#ed5037', life: 2.8 });
   }
 
   handleKey(key: string) {
@@ -353,7 +356,8 @@ export class GameEngine {
     this.defeatedEnemies.push({ kind: enemy.kind, x: enemy.x, y: enemy.y, vx: enemy.kind === 'boss' ? 360 : 220, vy: -190, angle: 0, life: 0.7 });
     this.shake = enemy.kind === 'boss' ? 13 : 7;
     burst(this.particles, enemy.x, enemy.y - 65, '#ed5037', enemy.kind === 'boss' ? 40 : 23);
-    this.texts.push({ x: enemy.x, y: enemy.y - 130, text: HIT_EFFECTS[Math.floor(Math.random() * HIT_EFFECTS.length)], color: '#ed5037', life: 1.1 });
+    const hitEffects = this.mode === 'developer' ? DEVELOPER_HIT_EFFECTS : HIT_EFFECTS;
+    this.texts.push({ x: enemy.x, y: enemy.y - 130, text: hitEffects[Math.floor(Math.random() * hitEffects.length)], color: '#ed5037', life: 1.1 });
     if (!ultimate) gameAudio.play(this.combatStyle === 'boxing' ? 'punchHeavy' : 'impact');
   }
 
