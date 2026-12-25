@@ -13,6 +13,7 @@ import type { DodgeStyle } from './motion';
 
 export const ARENA_WIDTH = 1280;
 export const ARENA_HEIGHT = 490;
+export const MAX_LIVES = 5;
 export const PLAYER_X = 176;
 export const FLOOR_Y = 370;
 export const MUZZLE_X = PLAYER_X + 96;
@@ -53,7 +54,7 @@ export class GameEngine {
   combatStyle: CombatStyle = 'shooting';
   score = 0;
   record = getRecord();
-  lives = 3;
+  lives = MAX_LIVES;
   combo = 1;
   bestCombo = 1;
   kills = 0;
@@ -142,7 +143,7 @@ export class GameEngine {
   setCombatStyle(style: CombatStyle) { if (this.status === 'ready') { this.combatStyle = style; this.notify(); } }
 
   start() {
-    this.score = 0; this.lives = 3; this.combo = 1; this.bestCombo = 1; this.kills = 0;
+    this.score = 0; this.lives = MAX_LIVES; this.combo = 1; this.bestCombo = 1; this.kills = 0;
     this.elapsed = 0; this.correct = 0; this.pressed = 0; this.cleanWords = 0;
     this.targetId = null; this.enemies = []; this.defeatedEnemies = []; this.particles = []; this.texts = [];
     this.projectiles = []; this.muzzleFlash = 0;
@@ -163,7 +164,7 @@ export class GameEngine {
   nextLevel() {
     if (this.status !== 'levelComplete') return;
     this.level++; this.levelKills = 0; this.levelElapsed = 0; this.clearTimer = 0;
-    this.lives = Math.min(3, this.lives + 1);
+    this.lives = Math.min(MAX_LIVES, this.lives + 1);
     this.enemies = []; this.defeatedEnemies = []; this.projectiles = []; this.meleeStrikes = [];
     this.enemyProjectiles = []; this.dodgeTimer = 0; this.queuedDodge = null; this.hurtImmunity = 0;
     this.ultimateCasting = false; this.ultimateProgress = 0; this.ultimateTimer = 0; this.ultimateErrorUntil = 0;

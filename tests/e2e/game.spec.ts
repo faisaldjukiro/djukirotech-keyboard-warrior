@@ -19,6 +19,8 @@ test('pilihan mode, bantuan, audio, ketikan, jeda, game over, dan rekor lokal', 
   await page.goto('/');
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await expect(page.getByRole('heading', { name: /Ketik cepat\. Bikin mereka diam\./ })).toBeVisible();
+  await expect(page.getByLabel('5 dari 5 nyawa')).toBeVisible();
+  await expect(page.locator('.hearts .heart.full')).toHaveCount(5);
   await page.screenshot({ path: 'test-results/01-markas.png', fullPage: true });
 
   await page.getByRole('button', { name: 'Cara main' }).click();
@@ -73,6 +75,7 @@ test('pilihan mode, bantuan, audio, ketikan, jeda, game over, dan rekor lokal', 
   await page.screenshot({ path: 'test-results/03-hasil.png', fullPage: true });
   await page.getByRole('button', { name: 'MAIN LAGI' }).click();
   await expect(page.locator('.score-stat strong')).toHaveText('00000');
+  await expect(page.getByLabel('5 dari 5 nyawa')).toBeVisible();
   await page.reload();
   await expect(page.locator('.record strong')).not.toHaveText('00000');
   expect(errors).toEqual([]);
@@ -151,7 +154,7 @@ test('Tinju bisa dipilih, pemain memukul KO, dan musuh membalas', async ({ page 
   await page.clock.runFor(1100);
   await expect(page.locator('.arena-bottomline')).toContainText('01 MUSUH KALAH');
   await page.clock.runFor(6500);
-  await expect(page.locator('.hearts')).not.toHaveAttribute('aria-label', '3 dari 3 nyawa');
+  await expect(page.locator('.hearts')).not.toHaveAttribute('aria-label', '5 dari 5 nyawa');
   await page.screenshot({ path: 'test-results/09-musuh-membalas.png', fullPage: true });
   for (let i = 0; i < 45; i++) {
     if (await page.getByRole('heading', { name: 'MENTAL KENA!' }).count()) break;
@@ -260,7 +263,7 @@ test('musuh menembak dari tempatnya dan pemain merunduk untuk menghindari peluru
   await expect(page.locator('.ranged-status')).toContainText('MUSUH MEMBIDIK');
   await page.clock.runFor(600);
   await expect(page.locator('.ranged-status')).toContainText('MUSUH MEMBIDIK');
-  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '3 dari 3 nyawa');
+  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '5 dari 5 nyawa');
   await page.screenshot({ path: 'test-results/17-bidikan-pelan.png', fullPage: true });
   for (let i = 0; i < 30; i++) {
     if ((await page.locator('.ranged-status').innerText()).includes('PELURU DATANG')) break;
@@ -280,7 +283,7 @@ test('musuh menembak dari tempatnya dan pemain merunduk untuk menghindari peluru
   await page.screenshot({ path: 'test-results/14-merunduk-peluru.png', fullPage: true });
   await page.clock.runFor(330);
   await expect(page.locator('.dodge-count b')).toHaveText('1');
-  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '3 dari 3 nyawa');
+  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '5 dari 5 nyawa');
   await page.keyboard.press('Escape');
   const time = await page.locator('.timer').innerText();
   await page.clock.runFor(2000); expect(await page.locator('.timer').innerText()).toBe(time);
@@ -320,7 +323,7 @@ test('pukulan tinju bisa dihindari dengan langkah mundur', async ({ page }) => {
   }
   await expect(page.locator('.boxing-status')).toContainText('ANCANG-ANCANG');
   await page.clock.runFor(600);
-  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '3 dari 3 nyawa');
+  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '5 dari 5 nyawa');
   await page.screenshot({ path: 'test-results/18-ancang-ancang-tinju.png', fullPage: true });
   for (let i = 0; i < 60; i++) {
     if ((await page.locator('.boxing-status').innerText()).includes('HINDARI SEKARANG')) break;
@@ -331,5 +334,5 @@ test('pukulan tinju bisa dihindari dengan langkah mundur', async ({ page }) => {
   await page.screenshot({ path: 'test-results/15-menghindari-tinju.png', fullPage: true });
   await page.clock.runFor(260);
   await expect(page.locator('.dodge-count b')).toHaveText('1');
-  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '3 dari 3 nyawa');
+  await expect(page.locator('.hearts')).toHaveAttribute('aria-label', '5 dari 5 nyawa');
 });

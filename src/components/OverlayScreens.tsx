@@ -1,4 +1,5 @@
 import type { BattleMode, CombatStyle, GameSnapshot } from '../game/engine';
+import { MAX_LIVES } from '../game/engine';
 import type { WordMode } from '../data/words';
 import { Icon } from './Icons';
 import { useDialogFocus } from '../utils/useDialogFocus';
@@ -37,7 +38,7 @@ export function OverlayScreens({ state, onStart, onMode, onBattleMode, onCombatS
       <span className="eyebrow">{state.levelTitle.toUpperCase()} · {state.levelKills} LAWAN TUMBANG</span>
       <h2 id="overlay-title">LEVEL {state.level}<br />SELESAI!</h2>
       <p>Jari makin panas. Lawan berikutnya makin jago.</p>
-      <div className="next-level-preview"><span>BERIKUTNYA: LEVEL {next.number}</span><strong>{next.title}</strong><p>{next.description}</p><div><b>{next.goal} lawan</b><b>+1 mental, maks. 3</b></div></div>
+      <div className="next-level-preview"><span>BERIKUTNYA: LEVEL {next.number}</span><strong>{next.title}</strong><p>{next.description}</p><div><b>{next.goal} lawan</b><b>+1 mental, maks. {MAX_LIVES}</b></div></div>
       <button className="primary-button" onClick={onNextLevel}>LANJUT LEVEL {next.number}<Icon name="arrow" /></button>
       <button className="text-button" onClick={onMenu}>Kembali ke markas <span>↗</span></button>
     </section></div>;

@@ -53,7 +53,7 @@ for (const style of ['Tembak', 'Tinju']) {
     const firstWord = await page.locator('.ultimate-word').innerText();
     await expect(page.getByRole('timer', { name: 'Sisa waktu mengetik ulti' })).toContainText('8.0 dtk');
     await page.clock.runFor(7000);
-    await expect(page.getByLabel('3 dari 3 nyawa')).toBeVisible();
+    await expect(page.getByLabel('5 dari 5 nyawa')).toBeVisible();
     await expect(page.locator('.ultimate-protection')).toBeVisible();
     await page.keyboard.type(firstWord.toLowerCase());
     await expect(page.getByRole('progressbar', { name: 'Progres level 1' })).toHaveAttribute('aria-valuenow', '1');
@@ -104,7 +104,7 @@ for (const style of ['Tembak', 'Tinju']) {
     const heldArena = await page.locator('canvas').evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
     await page.clock.runFor(6000);
     expect(await page.locator('canvas').evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL())).toBe(heldArena);
-    await expect(page.getByLabel('3 dari 3 nyawa')).toBeVisible();
+    await expect(page.getByLabel('5 dari 5 nyawa')).toBeVisible();
     await expect(page.getByRole('progressbar', { name: 'Progres level 1' })).toHaveAttribute('aria-valuenow', '0');
     await page.keyboard.type('ulti');
     await expect(page.locator('.ultimate-cast')).toContainText('ULANGI KATANYA');
@@ -159,7 +159,7 @@ for (const style of ['Tembak', 'Tinju']) {
     await page.keyboard.press('Escape'); await page.clock.runFor(4700);
     await expect(timer).toHaveClass(/urgent/);
     await expect(page.locator('.ultimate-cast')).toBeVisible();
-    await expect(page.getByLabel('3 dari 3 nyawa')).toBeVisible();
+    await expect(page.getByLabel('5 dari 5 nyawa')).toBeVisible();
     await page.screenshot({ path: `test-results/25-ulti-hitung-mundur-${style.toLowerCase()}.png`, fullPage: true });
     await page.clock.runFor(400);
     await expect(timer).toHaveCount(0); await expect(page.locator('.ultimate-cast')).toHaveCount(0);

@@ -181,7 +181,7 @@ test('menghindar berbunyi sekali per aksi dan kalah berbunyi sekali lalu berhent
   await page.clock.runFor(2000);
   expect((await starts(page)).filter(clip => !clip.music).length).toBe(1);
   await page.keyboard.press('Escape');
-  await page.clock.runFor(20000);
+  await page.clock.runFor(35000);
   await expect(page.getByRole('heading', { name: 'MENTAL KENA!' })).toBeVisible();
   // Enemy punches use rate 0.88; the two unchanged recordings are dodge and defeat.
   await expect.poll(async () => (await starts(page)).filter(clip => !clip.music && clip.rate === 1).length).toBe(2);
@@ -204,7 +204,7 @@ test('suara kalah tetap bisu dan tidak diputar belakangan saat suara diaktifkan 
   await expect.poll(() => activeCount(page)).toBe(1);
   await page.getByRole('button', { name: 'Bisukan suara' }).click();
   const count = (await starts(page)).length;
-  await page.clock.runFor(20000);
+  await page.clock.runFor(35000);
   await expect(page.getByRole('heading', { name: 'MENTAL KENA!' })).toBeVisible();
   expect((await starts(page)).length).toBe(count);
   await page.getByRole('button', { name: 'Aktifkan suara' }).click();

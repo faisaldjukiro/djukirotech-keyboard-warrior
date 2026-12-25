@@ -105,18 +105,18 @@ describe('progres pertarungan', () => {
     expect(engine.defeatedEnemies.at(-1)?.vx).toBe(360);
   });
 
-  it('mengurangi 3 nyawa, mengakhiri permainan, dan menyimpan rekor', () => {
+  it('mengurangi 5 nyawa, mengakhiri permainan, dan menyimpan rekor', () => {
     defeat();
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const shooter = enemy('HALU');
       engine.enemies = [shooter]; engine.targetId = shooter.id;
       engine.enemyProjectiles = [incoming()]; advance(0.12);
-      expect(engine.targetId).toBe(i === 2 ? null : shooter.id); expect(engine.lives).toBe(2 - i);
-      if (i < 2) advance(0.7);
+      expect(engine.targetId).toBe(i === 4 ? null : shooter.id); expect(engine.lives).toBe(4 - i);
+      if (i < 4) advance(0.7);
     }
     expect(engine.status).toBe('over'); expect(engine.pose).toBe('KO');
     expect(engine.record).toBe(90); expect(getRecord()).toBe(90);
-    engine.start(); expect(engine.lives).toBe(3); expect(engine.score).toBe(0);
+    engine.start(); expect(engine.lives).toBe(5); expect(engine.score).toBe(0);
     expect(engine.kills).toBe(0); expect(engine.record).toBe(90);
   });
 
@@ -190,7 +190,7 @@ describe('By One dan peluru', () => {
   it('musuh Tembak tidak menyerbu atau melukai pemain lewat sentuhan', () => {
     const shooter = enemy('BUG', PLAYER_X + 52);
     engine.enemies = [shooter]; advance(1);
-    expect(engine.lives).toBe(3); expect(engine.enemies).toEqual([shooter]);
+    expect(engine.lives).toBe(5); expect(engine.enemies).toEqual([shooter]);
     expect(shooter.x).toBe(PLAYER_X + 52); expect(shooter.moveBlend).toBe(0);
   });
 
@@ -222,7 +222,7 @@ describe('mode saling tinju', () => {
     expect(engine.particles).toHaveLength(0);
     advance(0.1); expect(target.hitTimer).toBeGreaterThan(0); expect(engine.particles.length).toBeGreaterThan(0);
     engine.handleKey('O'); expect(engine.punchHand).not.toBe(hand);
-    expect(engine.score).toBe(20); expect(engine.lives).toBe(3);
+    expect(engine.score).toBe(20); expect(engine.lives).toBe(5);
   });
 
   it('kata selesai mengirim pukulan KO, menjatuhkan musuh, dan menghadirkan lawan berikutnya', () => {
@@ -237,19 +237,19 @@ describe('mode saling tinju', () => {
   it('musuh membalas dengan animasi dulu, lalu mengurangi mental saat pukulan sampai', () => {
     const target = engine.enemies[0]; target.attackTimer = 0.01;
     advance(0.025);
-    expect(target.punchTimer).toBeGreaterThan(0); expect(engine.lives).toBe(3);
+    expect(target.punchTimer).toBeGreaterThan(0); expect(engine.lives).toBe(5);
     advance(ENEMY_PUNCH_IMPACT + 0.05);
-    expect(engine.lives).toBe(2); expect(engine.pose).toBe('HURT');
+    expect(engine.lives).toBe(4); expect(engine.pose).toBe('HURT');
     expect(engine.enemies[0].id).toBe(target.id);
-    for (let i = 0; i < 2; i++) { advance(0.7); target.attackTimer = 0.01; advance(ENEMY_PUNCH_IMPACT + 0.1); }
+    for (let i = 0; i < 4; i++) { advance(0.7); target.attackTimer = 0.01; advance(ENEMY_PUNCH_IMPACT + 0.1); }
     expect(engine.status).toBe('over'); expect(engine.pose).toBe('KO'); expect(engine.lives).toBe(0);
   });
 
   it('typo mempercepat balasan tanpa langsung mengurangi nyawa', () => {
     engine.handleKey('Z'); expect(engine.enemies[0].attackTimer).toBe(BOXING_WINDUP);
-    expect(engine.lives).toBe(3); expect(engine.meleeStrikes).toHaveLength(0);
-    advance(1.5); expect(engine.lives).toBe(3);
-    advance(0.3); expect(engine.lives).toBe(2);
+    expect(engine.lives).toBe(5); expect(engine.meleeStrikes).toHaveLength(0);
+    advance(1.5); expect(engine.lives).toBe(5);
+    advance(0.3); expect(engine.lives).toBe(4);
   });
 
   it('jab tepat waktu memotong pukulan balasan', () => {
@@ -257,7 +257,7 @@ describe('mode saling tinju', () => {
     advance(0.025); expect(target.counterPending).toBeDefined();
     engine.handleKey('H'); advance(0.1);
     expect(target.counterPending).toBeUndefined(); expect(target.punchTimer).toBe(0);
-    advance(0.2); expect(engine.lives).toBe(3);
+    advance(0.2); expect(engine.lives).toBe(5);
   });
 
   it('jeda membekukan hitung mundur, jab, dan serangan balasan', () => {
@@ -265,7 +265,7 @@ describe('mode saling tinju', () => {
     const timer = engine.enemies[0].attackTimer; const strike = { ...engine.meleeStrikes[0] };
     advance(1);
     expect(engine.enemies[0].attackTimer).toBe(timer); expect(engine.meleeStrikes[0]).toEqual(strike);
-    expect(engine.lives).toBe(3);
+    expect(engine.lives).toBe(5);
     engine.togglePause(); advance(0.1); expect(engine.meleeStrikes).toHaveLength(0);
   });
 
@@ -292,6 +292,13 @@ describe('mode saling tinju', () => {
 });
 
 describe('level bertahap dan jenis suara', () => {
+  it.each([4, 5])('pemulihan level dari %s nyawa berhenti pada batas 5', lives => {
+    engine.status = 'levelComplete'; engine.lives = lives;
+    engine.nextLevel();
+    expect(engine.lives).toBe(5);
+    expect(engine.status).toBe('playing');
+  });
+
   it.each(['shooting', 'boxing'] as const)('menyelesaikan level dan melanjutkan level lebih sulit pada %s', style => {
     engine.menu(); engine.setBattleMode('duel'); engine.setCombatStyle(style); engine.start();
     for (let i = 0; i < 5; i++) {
@@ -315,7 +322,7 @@ describe('level bertahap dan jenis suara', () => {
 
   it('waktu dan serangan musuh tidak menyelesaikan level', () => {
     engine.elapsed = 3600; engine.enemyProjectiles = [incoming()]; advance(0.12);
-    expect(engine.level).toBe(1); expect(engine.levelKills).toBe(0); expect(engine.lives).toBe(2);
+    expect(engine.level).toBe(1); expect(engine.levelKills).toBe(0); expect(engine.lives).toBe(4);
     engine.nextLevel(); expect(engine.level).toBe(1);
   });
 
@@ -380,7 +387,7 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
     engine.menu(); engine.setCombatStyle('boxing'); engine.setBattleMode('duel'); engine.start();
     const target = engine.enemies[0]; target.attackTimer = 0.01;
     advance(0.025); advance(0.25); engine.handleKey('ArrowDown'); advance(0.4);
-    expect(engine.lives).toBe(3); expect(engine.dodges).toBe(1); expect(engine.enemies[0].id).toBe(target.id);
+    expect(engine.lives).toBe(5); expect(engine.dodges).toBe(1); expect(engine.enemies[0].id).toBe(target.id);
   });
 
   it('musuh membidik dan menembak dari posisi tetap tanpa animasi berjalan', () => {
@@ -392,7 +399,7 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
     expect(target.walkPhase).toBe(0); expect(target.moveBlend).toBe(0);
     expect(target.fireTimer).toBeGreaterThan(0); expect(engine.enemyProjectiles).toHaveLength(1);
     expect(engine.enemyProjectiles[0].hostile).toBe(true); expect(engine.snapshot.incomingShots).toBe(1);
-    expect(engine.lives).toBe(3);
+    expect(engine.lives).toBe(5);
     advance(8);
     expect({ x: target.x, y: target.y }).toEqual(position);
     expect(target.walkPhase).toBe(0); expect(target.moveBlend).toBe(0);
@@ -405,12 +412,12 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
     expect(engine.snapshot.boxingWarning).toBe(true); expect(engine.snapshot.boxingDanger).toBe(false);
     expect(engine.snapshot.counterIn).toBeCloseTo(BOXING_WINDUP + ENEMY_PUNCH_IMPACT);
     advance(BOXING_WINDUP + 0.25);
-    expect(engine.lives).toBe(3); expect(target.counterPending).toBeGreaterThan(0);
+    expect(engine.lives).toBe(5); expect(target.counterPending).toBeGreaterThan(0);
     expect(engine.snapshot.boxingDanger).toBe(true);
     const timer = target.counterPending;
     engine.togglePause(); advance(2); expect(target.counterPending).toBe(timer);
     engine.togglePause(); engine.handleKey('ArrowLeft'); advance(0.45);
-    expect(engine.lives).toBe(3); expect(engine.dodges).toBe(1);
+    expect(engine.lives).toBe(5); expect(engine.dodges).toBe(1);
   });
 
   it('tinju mencapai ekstensi penuh tepat saat benturan, lalu kembali ke posisi jaga', () => {
@@ -425,7 +432,7 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
       engine.menu(); engine.setBattleMode('duel'); engine.start(); engine.level = level;
       const target = engine.enemies[0]; target.attackTimer = SHOOTING_WINDUP;
       expect(engine.snapshot.shootingWarning).toBe(true);
-      advance(0.9); expect(engine.enemyProjectiles).toHaveLength(0); expect(engine.lives).toBe(3);
+      advance(0.9); expect(engine.enemyProjectiles).toHaveLength(0); expect(engine.lives).toBe(5);
       advance(0.45); expect(engine.enemyProjectiles).toHaveLength(1);
       expect(engine.enemyProjectiles[0].speed).toBeGreaterThanOrEqual(420);
       expect(engine.enemyProjectiles[0].speed).toBeLessThanOrEqual(520);
@@ -454,16 +461,16 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
 
   it('menghindari peluru saat peluru sampai, lalu peluru lewat tanpa menghitung dua kali', () => {
     engine.enemyProjectiles = [incoming()]; engine.handleKey('ArrowLeft'); advance(0.12);
-    expect(engine.lives).toBe(3); expect(engine.dodges).toBe(1);
+    expect(engine.lives).toBe(5); expect(engine.dodges).toBe(1);
     expect(engine.enemyProjectiles[0].passedPlayer).toBe(true);
     advance(0.6); expect(engine.enemyProjectiles).toHaveLength(0); expect(engine.dodges).toBe(1);
   });
 
   it('peluru yang tidak dihindari mengurangi mental, dengan perlindungan singkat dari rentetan', () => {
     engine.enemyProjectiles = [incoming(), incoming()]; advance(0.12);
-    expect(engine.lives).toBe(2);
+    expect(engine.lives).toBe(4);
     advance(0.7); engine.enemyProjectiles = [incoming()]; advance(0.12);
-    expect(engine.lives).toBe(1);
+    expect(engine.lives).toBe(3);
   });
 
   it('jeda membekukan hindaran, antrean gerak, peluru musuh, dan langkah musuh', () => {
@@ -491,7 +498,7 @@ describe('hindaran, tembakan balik, dan gerak sendi', () => {
   it('peluru musuh dibersihkan saat lawan terakhir level tumbang', () => {
     engine.levelKills = 4; engine.enemies = [enemy('BUG', 550)];
     engine.enemyProjectiles = [{ ...incoming(), x: 1100 }]; type('BUG'); advance(0.8);
-    expect(engine.status).toBe('levelComplete'); expect(engine.enemyProjectiles).toHaveLength(0); expect(engine.lives).toBe(3);
+    expect(engine.status).toBe('levelComplete'); expect(engine.enemyProjectiles).toHaveLength(0); expect(engine.lives).toBe(5);
   });
 
   it('sendi mempertahankan panjang ruas pada posisi yang terjangkau dan tetap valid saat terlipat', () => {
@@ -555,7 +562,7 @@ describe('bank kata dan penyimpanan', () => {
   it('mempertahankan rekor selama sesi saat localStorage diblokir', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
     engine.record = 500;
-    for (let i = 0; i < 3; i++) { engine.enemyProjectiles = [incoming()]; advance(0.12); if (i < 2) advance(0.7); }
+    for (let i = 0; i < 5; i++) { engine.enemyProjectiles = [incoming()]; advance(0.12); if (i < 4) advance(0.7); }
     expect(engine.status).toBe('over');
     expect(engine.record).toBe(500);
   });
@@ -578,11 +585,11 @@ describe('lompatan dan ulti Keroyokan', () => {
 
   it('meloncat menghindari peluru dan pukulan tanpa kehilangan nyawa', () => {
     engine.enemyProjectiles = [incoming()]; engine.dodge('jump'); advance(0.12);
-    expect(engine.lives).toBe(3); expect(engine.dodges).toBe(1);
+    expect(engine.lives).toBe(5); expect(engine.dodges).toBe(1);
     engine.menu(); engine.setCombatStyle('boxing'); engine.start();
     engine.enemies[0].attackTimer = 0.01; advance(0.025); advance(0.25);
     engine.dodge('jump'); advance(0.4);
-    expect(engine.lives).toBe(3); expect(engine.dodges).toBe(1);
+    expect(engine.lives).toBe(5); expect(engine.dodges).toBe(1);
   });
 
   it('Enter menyiapkan ulti dan kata ULTI tidak mengaktifkannya', () => {
@@ -619,9 +626,9 @@ describe('lompatan dan ulti Keroyokan', () => {
     engine.beginUltimate(); for (const key of engine.ultimateWord) engine.handleKey(key);
     expect(engine.enemies).toHaveLength(0); expect(engine.enemyProjectiles).toHaveLength(0);
     expect(engine.projectiles).toHaveLength(0); expect(engine.meleeStrikes).toHaveLength(0);
-    expect(engine.kills).toBe(3); expect(engine.levelKills).toBe(3); expect(engine.lives).toBe(3);
+    expect(engine.kills).toBe(3); expect(engine.levelKills).toBe(3); expect(engine.lives).toBe(5);
     expect(vi.mocked(gameAudio.play).mock.calls.filter(([sound]) => sound === 'ultimate')).toHaveLength(1);
-    advance(0.7); expect(engine.levelKills).toBe(3); expect(engine.lives).toBe(3);
+    advance(0.7); expect(engine.levelKills).toBe(3); expect(engine.lives).toBe(5);
   });
 
   it.each(['shooting', 'boxing'] as const)('pengetikan ulti %s menahan semua serangan dan spawn, termasuk saat typo atau jeda', style => {
@@ -640,7 +647,7 @@ describe('lompatan dan ulti Keroyokan', () => {
     expect(engine.snapshot.ultimateError).toBe(false);
     engine.spawn();
     expect({ enemies: engine.enemies, shots: engine.projectiles, hostile: engine.enemyProjectiles, strikes: engine.meleeStrikes }).toEqual(held);
-    expect(engine.lives).toBe(3); expect(engine.kills).toBe(0); expect(engine.score).toBe(score);
+    expect(engine.lives).toBe(5); expect(engine.kills).toBe(0); expect(engine.score).toBe(score);
     expect(engine.levelElapsed).toBe(levelTime); expect(engine.ultimateCasting).toBe(true);
     expect(gameAudio.play).not.toHaveBeenCalledWith('shot');
     expect(gameAudio.play).not.toHaveBeenCalledWith('punch');
@@ -686,14 +693,14 @@ describe('lompatan dan ulti Keroyokan', () => {
     engine.beginUltimate(); engine.handleKey('B');
     expect(engine.snapshot.ultimateTimeLeft).toBe(8);
     for (let i = 0; i < 159; i++) engine.update(0.05);
-    expect(engine.ultimateCasting).toBe(true); expect(engine.lives).toBe(3);
+    expect(engine.ultimateCasting).toBe(true); expect(engine.lives).toBe(5);
     expect(engine.ultimateTimeLeft).toBeCloseTo(0.05);
     engine.update(0.05);
     expect(engine.ultimateCasting).toBe(false); expect(engine.ultimateTimeLeft).toBe(0);
     expect(engine.snapshot.ultimateTimedOut).toBe(true);
     expect(engine.ultimateProgress).toBe(0); expect(engine.ultimateCharge).toBe(100);
     expect(engine.ultimateUses).toBe(0); expect(engine.kills).toBe(0);
-    expect(engine.lives).toBe(3); expect(target.progress).toBe(1); expect(engine.targetId).toBe(target.id);
+    expect(engine.lives).toBe(5); expect(target.progress).toBe(1); expect(engine.targetId).toBe(target.id);
     expect(engine.texts.some(text => text.text === 'WAKTU ULTI HABIS!')).toBe(true);
     engine.update(0.05); expect(target.attackTimer).toBeGreaterThan(0.01);
     engine.beginUltimate(); expect(engine.ultimateTimeLeft).toBe(8); expect(engine.ultimateTimedOut).toBe(false);
@@ -755,7 +762,7 @@ describe('lompatan dan ulti Keroyokan', () => {
     const target = engine.enemies[0]; const position = target.x;
     target.kind = 'boss'; target.attackTimer = 0.01; target.counterPending = 0.01;
     engine.beginUltimate(); advance(7);
-    expect(engine.lives).toBe(3); expect(target.x).toBe(position);
+    expect(engine.lives).toBe(5); expect(target.x).toBe(position);
     expect(engine.ultimateTimeLeft).toBeCloseTo(1); expect(target.progress).toBe(20);
     expect(engine.ultimateWord).not.toBe(firstWord);
     for (const key of engine.ultimateWord) engine.handleKey(key);
@@ -775,7 +782,7 @@ describe('lompatan dan ulti Keroyokan', () => {
     for (const key of engine.ultimateWord) engine.handleKey(key);
     expect(engine.ultimateUses).toBe(1); expect(engine.ultimateCharge).toBe(0);
     expect(engine.enemyProjectiles).toHaveLength(0);
-    expect(engine.kills).toBe(0); expect(engine.levelKills).toBe(0); expect(engine.lives).toBe(3);
+    expect(engine.kills).toBe(0); expect(engine.levelKills).toBe(0); expect(engine.lives).toBe(5);
     advance(1.5); expect(engine.enemies).toHaveLength(1);
   });
 

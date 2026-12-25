@@ -89,7 +89,7 @@ Huruf benar menjadi jab kiri/kanan; kata selesai menjadi pukulan KO. Pemain mela
 
 Musuh memberi ancang-ancang **1,1 detik**, lalu mengayun selama **0,9 detik**. Benturan terjadi setelah **0,6 detik** ayunan. Tunggu tanda **HINDARI SEKARANG**, lalu menghindar. Hitung mundur HUD menunjukkan waktu sampai benturan. Typo mempercepat persiapan musuh, sedangkan jab yang mengenai sasaran bisa memotong serangan balik.
 
-Serangan musuh mengurangi satu dari tiga mental. Setelah terkena serangan, pemain terlindungi selama **0,65 detik** agar beberapa serangan bersamaan tidak langsung menghabiskan mental. Peluru yang sudah meluncur tetap berbahaya meskipun penembaknya kalah; seluruh peluru musuh dibersihkan saat target level selesai.
+Serangan musuh mengurangi satu dari lima mental. Setelah terkena serangan, pemain terlindungi selama **0,65 detik** agar beberapa serangan bersamaan tidak langsung menghabiskan mental. Peluru yang sudah meluncur tetap berbahaya meskipun penembaknya kalah; seluruh peluru musuh dibersihkan saat target level selesai.
 
 ## Ulti di semua mode
 
@@ -127,7 +127,7 @@ WPM dihitung dari karakter benar dibagi lima per menit aktif. Akurasi menghitung
 | 5 | Arena Legenda | 10 | Lawan tercepat dan boss |
 | 6+ | Legenda lanjutan | Hingga 16 | Kesulitan meningkat dengan batas kecepatan |
 
-Level naik setelah target lawan terpenuhi dan pemain memilih **Lanjut Level**. Skor, WPM, akurasi, kombo, serta energi ulti berlanjut; pemain pulih satu mental, maksimal tiga.
+Level naik setelah target lawan terpenuhi dan pemain memilih **Lanjut Level**. Skor, WPM, akurasi, kombo, serta energi ulti berlanjut; pemain pulih satu mental, maksimal lima.
 
 Keroyokan dibatasi tiga musuh aktif pada level 1 dan meningkat hingga delapan. By One tetap satu musuh aktif, dengan jeda 0,65 detik setelah lawan biasa tumbang; setelah ulti, lawan berikutnya masuk setelah 1,1 detik. Boss mulai muncul pada akhir level 2.
 
