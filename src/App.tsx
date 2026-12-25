@@ -5,12 +5,19 @@ import { HUD } from './components/HUD';
 import { CombatControls, UltimatePanel } from './components/CombatControls';
 import { OverlayScreens } from './components/OverlayScreens';
 import { Icon } from './components/Icons';
+import { DesktopOnlyNotice } from './components/DesktopOnlyNotice';
+import { isMobileDevice } from './utils/device';
 import { useDialogFocus } from './utils/useDialogFocus';
 import { useArenaFullscreen } from './utils/useArenaFullscreen';
 import { gameAudio } from './game/audio';
 import './styles.css';
 
 function App() {
+  const [mobile] = useState(isMobileDevice);
+  return mobile ? <DesktopOnlyNotice /> : <DesktopGame />;
+}
+
+function DesktopGame() {
   const engineRef = useRef<GameEngine | null>(null);
   if (!(engineRef.current instanceof GameEngine)) engineRef.current = new GameEngine();
   const engine = engineRef.current;

@@ -2,6 +2,8 @@
 
 Game pertarungan stickman berbahasa Indonesia: ketik kata lawan untuk menyerang, baca ancang-ancang musuh, lalu meloncat atau mengelak saat serangan datang. Dibuat oleh **djukirotech** menggunakan React, TypeScript, Vite, Canvas 2D, dan Web Audio API. Permainan berjalan di browser tanpa backend, login, atau iklan.
 
+**Khusus desktop/laptop dengan keyboard fisik.** Pengunjung HP dan tablet mendapat pemberitahuan untuk membuka game melalui komputer. Arena dan kontrol permainan tidak dimuat pada perangkat tersebut, termasuk saat layar diputar ke landscape. Jendela browser desktop tetap bisa diperkecil.
+
 ## Fitur
 
 - **Tembak dan Tinju**, masing-masing dengan animasi dan efek suara yang sesuai. Mode Tembak ditandai ikon pistol.
