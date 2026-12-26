@@ -1,7 +1,17 @@
 import { getMuted, saveMuted } from '../utils/storage';
 import type { CombatStyle, GameStatus } from './engine';
 
-export type Sound = 'swing' | 'punch' | 'punchHeavy' | 'shot' | 'shotHeavy' | 'impact' | 'error' | 'dodge' | 'defeat' | 'ultimate';
+export type Sound =
+  | 'swing'
+  | 'punch'
+  | 'punchHeavy'
+  | 'shot'
+  | 'shotHeavy'
+  | 'impact'
+  | 'error'
+  | 'dodge'
+  | 'defeat'
+  | 'ultimate';
 export const AUDIO_FILES = {
   punch: new URL('../../sound/tonjok.mp3', import.meta.url).href,
   shot: new URL('../../sound/tembak.mp3', import.meta.url).href,
@@ -10,9 +20,17 @@ export const AUDIO_FILES = {
   ultimate: new URL('../../sound/ulti.mp3', import.meta.url).href,
 };
 // Include every supplied battle track in dev and production, including new files.
-export const BATTLE_MUSIC = Object.values(import.meta.glob<string>('../../sound/perang*.mp3', { eager: true, query: '?url', import: 'default' }));
+export const BATTLE_MUSIC = Object.values(
+  import.meta.glob<string>('../../sound/perang*.mp3', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  })
+);
 type Clip = keyof typeof AUDIO_FILES;
-const EFFECTS: Partial<Record<Sound, { clip: Clip; volume: number; rate: number }>> = {
+const EFFECTS: Partial<
+  Record<Sound, { clip: Clip; volume: number; rate: number }>
+> = {
   punch: { clip: 'punch', volume: 0.95, rate: 1 },
   punchHeavy: { clip: 'punch', volume: 1.15, rate: 0.88 },
   shot: { clip: 'shot', volume: 0.55, rate: 1 },
@@ -30,15 +48,28 @@ function trimEffect(context: BaseAudioContext, buffer: AudioBuffer) {
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
     const samples = buffer.getChannelData(channel);
     for (let i = 0; i < samples.length; i++) {
-      if (Math.abs(samples[i]) > 0.01) { first = Math.min(first, i); last = Math.max(last, i); }
+      if (Math.abs(samples[i]) > 0.01) {
+        first = Math.min(first, i);
+        last = Math.max(last, i);
+      }
     }
   }
   if (first >= last) return buffer;
   const start = Math.max(0, first - Math.round(buffer.sampleRate * 0.005));
-  const end = Math.min(buffer.length, last + Math.round(buffer.sampleRate * 0.08));
-  const trimmed = context.createBuffer(buffer.numberOfChannels, end - start, buffer.sampleRate);
+  const end = Math.min(
+    buffer.length,
+    last + Math.round(buffer.sampleRate * 0.08)
+  );
+  const trimmed = context.createBuffer(
+    buffer.numberOfChannels,
+    end - start,
+    buffer.sampleRate
+  );
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-    trimmed.copyToChannel(buffer.getChannelData(channel).subarray(start, end), channel);
+    trimmed.copyToChannel(
+      buffer.getChannelData(channel).subarray(start, end),
+      channel
+    );
   }
   return trimmed;
 }
@@ -59,23 +90,40 @@ class GameAudio {
   private style: CombatStyle = 'shooting';
   private generation = 0;
   muted = getMuted();
-  private get battleActive() { return this.status === 'playing' || this.status === 'paused' || this.status === 'levelComplete'; }
+  private get battleActive() {
+    return (
+      this.status === 'playing' ||
+      this.status === 'paused' ||
+      this.status === 'levelComplete'
+    );
+  }
 
   unlock() {
     try {
       if (!this.context) {
         this.context = new AudioContext();
         const limiter = this.context.createDynamicsCompressor();
-        limiter.threshold.value = -12; limiter.knee.value = 12; limiter.ratio.value = 8;
-        limiter.attack.value = 0.003; limiter.release.value = 0.12;
-        this.output = this.context.createGain(); this.output.gain.value = 0.8;
-        this.output.connect(limiter); limiter.connect(this.context.destination);
+        limiter.threshold.value = -12;
+        limiter.knee.value = 12;
+        limiter.ratio.value = 8;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.12;
+        this.output = this.context.createGain();
+        this.output.gain.value = 0.8;
+        this.output.connect(limiter);
+        limiter.connect(this.context.destination);
       }
-      if (this.context.state === 'suspended') void this.context.resume().then(() => this.syncAmbience()).catch(() => {});
+      if (this.context.state === 'suspended')
+        void this.context
+          .resume()
+          .then(() => this.syncAmbience())
+          .catch(() => {});
       for (const url of Object.values(AUDIO_FILES)) void this.load(url);
       for (const url of BATTLE_MUSIC) void this.load(url, true);
       void this.syncAmbience();
-    } catch { /* Gameplay remains available when audio is unavailable. */ }
+    } catch {
+      /* Gameplay remains available when audio is unavailable. */
+    }
   }
 
   private load(url: string, music = false): Promise<AudioBuffer | null> {
@@ -87,9 +135,13 @@ class GameAudio {
       try {
         const response = await fetch(url);
         if (!response.ok) return null;
-        const buffer = await context.decodeAudioData(await response.arrayBuffer());
+        const buffer = await context.decodeAudioData(
+          await response.arrayBuffer()
+        );
         return music ? buffer : trimEffect(context, buffer);
-      } catch { return null; }
+      } catch {
+        return null;
+      }
     })();
     this.loads.set(url, loading);
     return loading;
@@ -100,8 +152,13 @@ class GameAudio {
     const defeated = status === 'over' && this.status !== 'over';
     this.generation++;
     this.stopEffects();
-    if (style !== this.style) { this.stopAmbience(); this.ambienceOffset = 0; this.ambienceTrack = null; }
-    this.status = status; this.style = style;
+    if (style !== this.style) {
+      this.stopAmbience();
+      this.ambienceOffset = 0;
+      this.ambienceTrack = null;
+    }
+    this.status = status;
+    this.style = style;
     if (!this.battleActive) {
       this.stopAmbience();
       this.ambienceOffset = 0;
@@ -111,10 +168,13 @@ class GameAudio {
   }
 
   toggle() {
-    this.muted = !this.muted; this.generation++;
+    this.muted = !this.muted;
+    this.generation++;
     saveMuted(this.muted);
-    if (this.muted) { this.stopEffects(); this.stopAmbience(); }
-    else this.unlock();
+    if (this.muted) {
+      this.stopEffects();
+      this.stopAmbience();
+    } else this.unlock();
     return this.muted;
   }
 
@@ -129,56 +189,112 @@ class GameAudio {
     const context = this.context;
     const output = this.output;
     const requiredStatus = kind === 'defeat' ? 'over' : 'playing';
-    if (!effect || this.muted || !context || !output || this.status !== requiredStatus || context.state !== 'running') return;
+    if (
+      !effect ||
+      this.muted ||
+      !context ||
+      !output ||
+      this.status !== requiredStatus ||
+      context.state !== 'running'
+    )
+      return;
     const generation = this.generation;
-    void this.load(AUDIO_FILES[effect.clip]).then(buffer => {
-      if (!buffer || this.muted || this.status !== requiredStatus || generation !== this.generation || context.state !== 'running') return;
+    void this.load(AUDIO_FILES[effect.clip]).then((buffer) => {
+      if (
+        !buffer ||
+        this.muted ||
+        this.status !== requiredStatus ||
+        generation !== this.generation ||
+        context.state !== 'running'
+      )
+        return;
       // Bound overlapping effects when the player types an entire word very quickly.
       if (this.effects.size >= 8) {
         const oldest = this.effects.values().next().value!;
-        this.effects.delete(oldest); oldest.stop();
+        this.effects.delete(oldest);
+        oldest.stop();
       }
       const source = context.createBufferSource();
       const gain = context.createGain();
-      source.buffer = buffer; source.playbackRate.value = effect.rate;
+      source.buffer = buffer;
+      source.playbackRate.value = effect.rate;
       gain.gain.setValueAtTime(effect.volume, context.currentTime);
-      gain.gain.linearRampToValueAtTime(0, context.currentTime + buffer.duration / effect.rate);
-      source.connect(gain); gain.connect(output); this.effects.add(source);
-      source.onended = () => { this.effects.delete(source); source.disconnect(); gain.disconnect(); };
+      gain.gain.linearRampToValueAtTime(
+        0,
+        context.currentTime + buffer.duration / effect.rate
+      );
+      source.connect(gain);
+      gain.connect(output);
+      this.effects.add(source);
+      source.onended = () => {
+        this.effects.delete(source);
+        source.disconnect();
+        gain.disconnect();
+      };
       source.start();
     });
   }
 
   private async syncAmbience() {
-    if (this.muted || !this.battleActive || !this.context || !this.output || this.context.state !== 'running' || this.ambience) return;
+    if (
+      this.muted ||
+      !this.battleActive ||
+      !this.context ||
+      !this.output ||
+      this.context.state !== 'running' ||
+      this.ambience
+    )
+      return;
     if (!this.ambienceTrack) {
-      const available = BATTLE_MUSIC.filter(url => !this.failedMusic.has(url));
-      const alternatives = available.filter(url => url !== this.previousTrack);
+      const available = BATTLE_MUSIC.filter(
+        (url) => !this.failedMusic.has(url)
+      );
+      const alternatives = available.filter(
+        (url) => url !== this.previousTrack
+      );
       const choices = alternatives.length ? alternatives : available;
-      this.ambienceTrack = choices[Math.floor(Math.random() * choices.length)] ?? null;
+      this.ambienceTrack =
+        choices[Math.floor(Math.random() * choices.length)] ?? null;
     }
     const track = this.ambienceTrack;
     if (!track) return;
     const generation = this.ambienceGeneration;
     const buffer = await this.load(track, true);
-    if (generation !== this.ambienceGeneration || this.ambienceTrack !== track || this.muted || !this.battleActive || !this.context || !this.output || this.context.state !== 'running' || this.ambience) return;
+    if (
+      generation !== this.ambienceGeneration ||
+      this.ambienceTrack !== track ||
+      this.muted ||
+      !this.battleActive ||
+      !this.context ||
+      !this.output ||
+      this.context.state !== 'running' ||
+      this.ambience
+    )
+      return;
     if (!buffer) {
-      this.failedMusic.add(track); this.ambienceTrack = null; this.ambienceOffset = 0;
-      void this.syncAmbience(); return;
+      this.failedMusic.add(track);
+      this.ambienceTrack = null;
+      this.ambienceOffset = 0;
+      void this.syncAmbience();
+      return;
     }
     const source = this.context.createBufferSource();
     const gain = this.context.createGain();
     source.buffer = buffer;
     gain.gain.value = 0.1;
-    source.connect(gain); gain.connect(this.output);
+    source.connect(gain);
+    gain.connect(this.output);
     this.ambienceStarted = this.context.currentTime;
     this.ambience = source;
     this.previousTrack = track;
     source.onended = () => {
-      source.disconnect(); gain.disconnect();
+      source.disconnect();
+      gain.disconnect();
       // A manual stop (mute/menu) must not advance the playlist.
       if (this.ambience !== source) return;
-      this.ambience = null; this.ambienceTrack = null; this.ambienceOffset = 0;
+      this.ambience = null;
+      this.ambienceTrack = null;
+      this.ambienceOffset = 0;
       void this.syncAmbience();
     };
     source.start(0, this.ambienceOffset % buffer.duration);
@@ -189,7 +305,8 @@ class GameAudio {
     if (!this.ambience || !this.context) return;
     this.ambienceOffset += this.context.currentTime - this.ambienceStarted;
     const source = this.ambience;
-    this.ambience = null; source.stop();
+    this.ambience = null;
+    source.stop();
   }
 
   private stopEffects() {

@@ -25,13 +25,13 @@ npm run dev
 
 Buka alamat yang ditampilkan Vite, biasanya `http://localhost:5173`. Gunakan keyboard fisik untuk mengetik; tombol menghindar, ulti, jeda, suara, dan layar penuh juga bisa diklik.
 
-| Perintah | Kegunaan |
-| --- | --- |
-| `npm run dev` | Menjalankan server pengembangan |
-| `npm run build` | Memeriksa TypeScript dan membuat build produksi di `dist/` |
-| `npm run preview` | Membuka pratinjau build produksi |
-| `npm test` | Menjalankan tes aturan permainan dan pemutar audio |
-| `npm run test:e2e` | Menjalankan tes browser Chromium dengan Playwright |
+| Perintah           | Kegunaan                                                   |
+| ------------------ | ---------------------------------------------------------- |
+| `npm run dev`      | Menjalankan server pengembangan                            |
+| `npm run build`    | Memeriksa TypeScript dan membuat build produksi di `dist/` |
+| `npm run preview`  | Membuka pratinjau build produksi                           |
+| `npm test`         | Menjalankan tes aturan permainan dan pemutar audio         |
+| `npm run test:e2e` | Menjalankan tes browser Chromium dengan Playwright         |
 
 Sebelum menjalankan tes browser untuk pertama kali:
 
@@ -81,10 +81,10 @@ SEO membantu Google memahami dan menemukan halaman. Google menentukan proses ser
 
 Tersedia **1.530 kata dan kalimat**. Setiap kategori diacak tanpa mengulang sampai seluruh antreannya habis. Kata lawan biasa mengikuti panjang kata pada level; bot membawa frasa dan boss membawa kalimat panjang.
 
-| Tema | Lawan biasa | Bot | Boss | Total |
-| --- | ---: | ---: | ---: | ---: |
-| **Netizen ID** | 424 | 172 | 96 | 692 |
-| **IT** | 536 | 219 | 83 | 838 |
+| Tema           | Lawan biasa | Bot | Boss | Total |
+| -------------- | ----------: | --: | ---: | ----: |
+| **Netizen ID** |         424 | 172 |   96 |   692 |
+| **IT**         |         536 | 219 |   83 |   838 |
 
 **Netizen ID** berisi slang dan candaan sehari-hari, misalnya `SALDO TIPIS`, `DOMPET MODE PESAWAT`, `GAJI NUMPANG LEWAT`, dan `JEMPOLMU LEMBUR OTAKMU MASIH CUTI`.
 
@@ -92,18 +92,18 @@ Tersedia **1.530 kata dan kalimat**. Setiap kategori diacak tanpa mengulang samp
 
 ### Kontrol
 
-| Tombol / tindakan | Fungsi |
-| --- | --- |
-| Huruf dan spasi | Mengunci target dan menyerang lewat ketikan |
-| **↑** / **Meloncat** | Melompat selama 0,72 detik |
-| **↓** / **Runduk** | Merunduk selama 0,52 detik |
-| **←** / **Mundur** | Mengelak ke belakang selama 0,52 detik |
-| **Tab** | Melepas target tanpa menghapus progres; saat mengetik ulti, membatalkan ulti |
-| **Enter** / **Siapkan ulti** | Membuka kata ulti jika energi 100% |
-| **Backspace** | Menghapus satu huruf pada kata ulti |
-| **Esc** / tombol jeda | Menjeda atau melanjutkan pertarungan |
-| Ikon empat sudut | Masuk atau keluar layar penuh khusus pertarungan |
-| Ikon suara | Membisukan atau mengaktifkan seluruh suara |
+| Tombol / tindakan            | Fungsi                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| Huruf dan spasi              | Mengunci target dan menyerang lewat ketikan                                  |
+| **↑** / **Meloncat**         | Melompat selama 0,72 detik                                                   |
+| **↓** / **Runduk**           | Merunduk selama 0,52 detik                                                   |
+| **←** / **Mundur**           | Mengelak ke belakang selama 0,52 detik                                       |
+| **Tab**                      | Melepas target tanpa menghapus progres; saat mengetik ulti, membatalkan ulti |
+| **Enter** / **Siapkan ulti** | Membuka kata ulti jika energi 100%                                           |
+| **Backspace**                | Menghapus satu huruf pada kata ulti                                          |
+| **Esc** / tombol jeda        | Menjeda atau melanjutkan pertarungan                                         |
+| Ikon empat sudut             | Masuk atau keluar layar penuh khusus pertarungan                             |
+| Ikon suara                   | Membisukan atau mengaktifkan seluruh suara                                   |
 
 Hindaran tidak memiliki cooldown. Klik atau tekan lagi saat masih bergerak untuk menyiapkan gerakan berikutnya setelah mendarat. Target, progres kata, kombo, dan akurasi tetap tersimpan saat menghindar. Huruf **P** digunakan untuk mengetik kata.
 
@@ -139,25 +139,25 @@ Selama mengetik ulti, peluru, pukulan kedua pihak, pergerakan musuh, dan kedatan
 
 ## Skor dan level
 
-| Aksi | Poin dasar |
-| --- | --- |
-| Huruf benar, termasuk spasi | 10 |
-| Menyelesaikan kata lawan biasa | 50 |
-| Menyelesaikan kata bot | 90 |
-| Menyelesaikan kata boss | 150 |
+| Aksi                           | Poin dasar |
+| ------------------------------ | ---------- |
+| Huruf benar, termasuk spasi    | 10         |
+| Menyelesaikan kata lawan biasa | 50         |
+| Menyelesaikan kata bot         | 90         |
+| Menyelesaikan kata boss        | 150        |
 
 Poin dikalikan kombo saat itu. Setiap lima kata bersih menaikkan kombo; salah ketik mengembalikannya ke ×1. Menyelesaikan kata ulti juga memberi poin per huruf dan bonus lawan yang dikalahkan, tanpa menghitung ulang lawan yang sedang menerima finisher.
 
 WPM dihitung dari karakter benar dibagi lima per menit aktif. Akurasi menghitung input huruf dan spasi, termasuk yang tidak menemukan target.
 
-| Level | Nama | Target lawan | Tantangan |
-| --- | --- | --- | --- |
-| 1 | Pemanasan | 5 | Kata 3–5 huruf, tanpa bot atau boss |
-| 2 | Mulai Panas | 6 | Kata 4–7 huruf, bot, boss di akhir |
-| 3 | Lawan Jago | 7 | Kata 5–9 huruf dan serangan lebih cepat |
-| 4 | Mental Baja | 8 | Bot lebih sering dan serangan lebih rapat |
-| 5 | Arena Legenda | 10 | Lawan tercepat dan boss |
-| 6+ | Legenda lanjutan | Hingga 16 | Kesulitan meningkat dengan batas kecepatan |
+| Level | Nama             | Target lawan | Tantangan                                  |
+| ----- | ---------------- | ------------ | ------------------------------------------ |
+| 1     | Pemanasan        | 5            | Kata 3–5 huruf, tanpa bot atau boss        |
+| 2     | Mulai Panas      | 6            | Kata 4–7 huruf, bot, boss di akhir         |
+| 3     | Lawan Jago       | 7            | Kata 5–9 huruf dan serangan lebih cepat    |
+| 4     | Mental Baja      | 8            | Bot lebih sering dan serangan lebih rapat  |
+| 5     | Arena Legenda    | 10           | Lawan tercepat dan boss                    |
+| 6+    | Legenda lanjutan | Hingga 16    | Kesulitan meningkat dengan batas kecepatan |
 
 Level naik setelah target lawan terpenuhi dan pemain memilih **Lanjut Level**. Skor, WPM, akurasi, kombo, serta energi ulti berlanjut; pemain pulih satu mental, maksimal lima.
 
@@ -167,14 +167,14 @@ Keroyokan dibatasi tiga musuh aktif pada level 1 dan meningkat hingga delapan. B
 
 Audio memakai file yang disediakan di folder `sound/`:
 
-| File | Penggunaan |
-| --- | --- |
-| `tonjok.mp3` | Tinju dan benturan |
-| `tembak.mp3` | Tembakan |
-| `menghindar.mp3` | Meloncat, merunduk, atau mundur |
-| `kalah.mp3` | Sekali saat mental habis |
-| `ulti.mp3` | Sekali saat kata ulti selesai |
-| `perang_1.mp3`, `perang_2.mp3` | Musik perang acak |
+| File                           | Penggunaan                      |
+| ------------------------------ | ------------------------------- |
+| `tonjok.mp3`                   | Tinju dan benturan              |
+| `tembak.mp3`                   | Tembakan                        |
+| `menghindar.mp3`               | Meloncat, merunduk, atau mundur |
+| `kalah.mp3`                    | Sekali saat mental habis        |
+| `ulti.mp3`                     | Sekali saat kata ulti selesai   |
+| `perang_1.mp3`, `perang_2.mp3` | Musik perang acak               |
 
 Musik pertama dipilih acak. Saat lagu selesai, pemutar memilih lagu lain tanpa mengulang lagu yang sama berturut-turut. Untuk menambah pilihan, letakkan file MP3 bernama **`perang*.mp3`**, misalnya `perang_3.mp3`, di folder `sound/`; file otomatis masuk daftar pada pengembangan dan build berikutnya.
 

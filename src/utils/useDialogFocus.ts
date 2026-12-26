@@ -6,15 +6,26 @@ export function useDialogFocus(open: boolean) {
     if (!open || !ref.current) return;
     const previous = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
-    const buttons = () => [...dialog.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]')];
+    const buttons = () => [
+      ...dialog.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], [tabindex="0"]'
+      ),
+    ];
     buttons()[0]?.focus();
     const trap = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
-      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      const dialogs = document.querySelectorAll(
+        '[role="dialog"][aria-modal="true"]'
+      );
       if (dialogs[dialogs.length - 1] !== dialog) return;
       const elements = buttons();
-      const first = elements[0]; const last = elements.at(-1);
-      if (!dialog.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+      const first = elements[0];
+      const last = elements.at(-1);
+      if (
+        !dialog.contains(document.activeElement) ||
+        (event.shiftKey && document.activeElement === first) ||
+        (!event.shiftKey && document.activeElement === last)
+      ) {
         event.preventDefault();
         (event.shiftKey ? last : first)?.focus();
       }

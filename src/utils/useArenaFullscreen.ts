@@ -15,13 +15,24 @@ export function useArenaFullscreen(engine: GameEngine) {
       setNativeFullscreen(active);
       // Browsers consume Esc in native fullscreen. Preserve its pause behavior
       // when the browser exits fullscreen without our exit button.
-      if (wasFullscreen && !active && !requestedExit.current && engine.status === 'playing') engine.togglePause();
+      if (
+        wasFullscreen &&
+        !active &&
+        !requestedExit.current &&
+        engine.status === 'playing'
+      )
+        engine.togglePause();
       if (!active) requestedExit.current = false;
       wasFullscreen = active;
     };
     const exitOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || document.fullscreenElement !== arenaRef.current) return;
-      event.preventDefault(); event.stopImmediatePropagation();
+      if (
+        event.key !== 'Escape' ||
+        document.fullscreenElement !== arenaRef.current
+      )
+        return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
       void document.exitFullscreen().catch(() => {});
     };
     document.addEventListener('fullscreenchange', sync);
@@ -38,7 +49,8 @@ export function useArenaFullscreen(engine: GameEngine) {
     document.body.style.overflow = 'hidden';
     const exitOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      event.preventDefault(); event.stopImmediatePropagation();
+      event.preventDefault();
+      event.stopImmediatePropagation();
       setExpanded(false);
       if (engine.status === 'playing') engine.togglePause();
     };
@@ -52,21 +64,34 @@ export function useArenaFullscreen(engine: GameEngine) {
   const toggleFullscreen = async () => {
     const arena = arenaRef.current;
     if (!arena || changing) return;
-    if (expanded) { setExpanded(false); return; }
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
     setChanging(true);
     try {
       if (document.fullscreenElement === arena) {
         requestedExit.current = true;
         await document.exitFullscreen();
-      } else if (arena.requestFullscreen && document.fullscreenEnabled !== false) {
+      } else if (
+        arena.requestFullscreen &&
+        document.fullscreenEnabled !== false
+      ) {
         await arena.requestFullscreen();
       } else setExpanded(true);
     } catch {
       requestedExit.current = false;
       // Still offer an arena-only view if fullscreen is unavailable or denied.
       if (document.fullscreenElement !== arena) setExpanded(true);
-    } finally { setChanging(false); }
+    } finally {
+      setChanging(false);
+    }
   };
 
-  return { arenaRef, fullscreen: nativeFullscreen || expanded, changing, toggleFullscreen };
+  return {
+    arenaRef,
+    fullscreen: nativeFullscreen || expanded,
+    changing,
+    toggleFullscreen,
+  };
 }
